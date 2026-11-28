@@ -1,11 +1,11 @@
 Dining option,Orders,Net sales,Discount amount,Gross sales,Tax amount
-Carryout,348,7478.19,958.73,8436.92,460.33
-DoorDash - Delivery,267,9618.68,0,9618.68,573.51
-DoorDash - Takeout,62,2194.60,0,2194.60,130.36
-Dine In,20169,919540.26,26979.17,946519.43,72881.44
+Carryout,362,7819.69,983.23,8802.92,480.82
+DoorDash - Delivery,289,10403.18,0,10403.18,620.60
+DoorDash - Takeout,63,2227.20,0,2227.20,132.32
+Dine In,21118,962709.75,28120.74,990830.49,76294.98
 Delivery - DoorDash,15,544.6,0,544.6,32.69
-Uber Eats - Takeout,28,815.73,0,815.73,48.16
+Uber Eats - Takeout,32,931.53,0,931.53,53.91
 Delivery - Uber Eats,14,410.6,0,410.6,22.38
-Online Ordering,321,8974.23,28,9002.23,538.80
-Uber Eats - Delivery,160,6207.46,0,6207.46,361.06
-Total,21384,955784.35,27965.90,983750.25,75048.73
+Online Ordering,342,9478.73,44,9522.73,569.05
+Uber Eats - Delivery,173,6723.06,0,6723.06,391.37
+Total,22408,1001248.34,29147.97,1030396.31,78598.12

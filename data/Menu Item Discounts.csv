@@ -1,20 +1,20 @@
 Discount,Count,Orders,Amount
-Discount % (Item),1854,893,6671.06
+Discount % (Item),1867,900,6710.21
 Manager 100% (mgr),2,2,23.0
-Employee 100% (mgr),2082,1675,25097.12
+Employee 100% (mgr),2086,1676,25139.37
 LP Breakage,3,2,32.75
 2025 Marketing Promo,1,1,3.5
 LP Kitchen,16,15,197.00
 Pay It Forward,1,1,7.0
 LP Customer,2,2,10.00
-Comp Item,5249,3868,52805.65
+Comp Item,5282,3892,53042.89
 LP Server,13,8,110.00
 Kitchen Beer COMP,12,6,107.33
 10% OFF,742,196,723.70
-Discount $ (Item),1330,794,4862.93
-Employee 50% (mgr),2955,1493,13643.23
+Discount $ (Item),1332,795,4873.43
+Employee 50% (mgr),2962,1495,13681.73
 Manager 100%,190,141,2218.49
-Total,14471,9113,106689.13
+Total,14530,9148,107056.77
 Veterans Day,12,11,156.0
 Burgers/Fries/Beverage,3,3,10.5
 Veterans Day 25%,4,2,9.87
