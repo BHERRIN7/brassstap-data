@@ -1,10 +1,10 @@
 Discount,Count,Orders,Amount
 Manager 100%,1,1,16.5
-Comp Item,413,325,3699.95
-Employee 50% (mgr),227,148,1189.47
+Comp Item,457,356,4047.69
+Employee 50% (mgr),241,159,1277.72
 Discount $ (Item),155,100,537.86
-Discount % (Item),302,150,841.47
-10% OFF,126,51,140.61
+Discount % (Item),319,157,879.42
+10% OFF,129,52,144.06
 Employee 100% (mgr),10,6,118.75
-Total,1238,783,6554.48
+Total,1316,833,7031.87
 Veterans Day 25%,4,2,9.87
