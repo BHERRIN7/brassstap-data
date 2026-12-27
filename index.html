@@ -257,6 +257,13 @@ header{background:var(--dark-2);border-bottom:1px solid var(--border);padding:0 
 
 footer{border-top:1px solid var(--border);padding:16px 32px;display:flex;justify-content:space-between;align-items:center;color:var(--text-dim);font-family:IBM Plex Mono,monospace;font-size:10px;margin-top:40px;}
 
+.compare-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 32px;background:var(--dark-2);border-bottom:1px solid var(--border);font-family:IBM Plex Mono,monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);}
+.compare-bar.hidden{display:none;}
+.compare-bar select{font-family:IBM Plex Mono,monospace;font-size:11px;letter-spacing:0.5px;text-transform:none;background:var(--dark-3);border:1px solid var(--border);color:var(--text);padding:6px 10px;cursor:pointer;}
+.compare-bar select:focus{outline:none;border-color:var(--brass);}
+.compare-bar .cmp-note{text-transform:none;letter-spacing:0.5px;color:var(--text-dim);}
+.compare-bar .cmp-reset{font-family:IBM Plex Mono,monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;background:none;border:1px solid var(--border);color:var(--text-dim);padding:5px 10px;cursor:pointer;}
+.compare-bar .cmp-reset:hover{border-color:var(--brass);color:var(--brass-light);}
 ::-webkit-scrollbar{width:4px;height:4px;}
 ::-webkit-scrollbar-track{background:var(--dark-2);}
 ::-webkit-scrollbar-thumb{background:var(--border);}
@@ -310,6 +317,15 @@ footer{border-top:1px solid var(--border);padding:16px 32px;display:flex;justify
   <div class="tab" onclick="showTab('variance',this)">Draft Variance</div>
 </div>
 
+<div class="compare-bar" id="compare-bar">
+  <span>Compare</span>
+  <select id="cmpA" onchange="onCompareChange('A')" aria-label="First year"></select>
+  <span>with</span>
+  <select id="cmpB" onchange="onCompareChange('B')" aria-label="Second year"></select>
+  <button class="cmp-reset" id="cmpReset" onclick="resetCompare()" style="display:none">Reset</button>
+  <span class="cmp-note" id="cmpNote"></span>
+</div>
+
 <!-- OVERVIEW -->
 <div id="tab-overview" class="tab-content active">
 <div class="page">
@@ -345,12 +361,12 @@ footer{border-top:1px solid var(--border);padding:16px 32px;display:flex;justify
   <!-- Bottom row: metrics -->
   <div class="yoy-metrics">
     <div class="yoy-metric">
-      <div class="yoy-metric-label">Y1 → Y2 Growth</div>
+      <div class="yoy-metric-label" id="yoy-cmp-label">Y1 → Y2 Growth</div>
       <div class="yoy-metric-val green" id="yoy-y1y2-growth">—</div>
       <div class="yoy-metric-sub" id="yoy-y1y2-sub">—</div>
     </div>
     <div class="yoy-metric">
-      <div class="yoy-metric-label">Y3 Daily Pace vs Y2</div>
+      <div class="yoy-metric-label" id="yoy-pace-label">Y3 Daily Pace vs Y2</div>
       <div class="yoy-metric-val" id="yoy-growth">—</div>
       <div class="yoy-metric-sub" id="yoy-growth-sub">—</div>
     </div>
@@ -377,8 +393,8 @@ footer{border-top:1px solid var(--border);padding:16px 32px;display:flex;justify
     <div class="chart-row-top">
       <div><div class="chart-title">Monthly Revenue Comparison</div><div class="chart-subtitle">Jun → May fiscal year alignment</div></div>
       <div style="display:flex;gap:16px;align-items:center">
-        <div class="legend-item"><div class="legend-dot" style="background:#8A8070"></div>Year 1</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#D4A017"></div>Year 2</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#8A8070"></div><span class="cmp-a-long">Year 1</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#D4A017"></div><span class="cmp-b-long">Year 2</span></div>
       </div>
     </div>
     <div class="chart-container" style="height:220px"><canvas id="monthlyBarChart"></canvas></div>
@@ -401,8 +417,8 @@ footer{border-top:1px solid var(--border);padding:16px 32px;display:flex;justify
       <div class="chart-subtitle">Monthly order counts</div>
       <div class="chart-container" style="height:180px"><canvas id="ordersBarChart"></canvas></div>
       <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#4A4440"></div>Year 1</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#4FC3F7"></div>Year 2</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4A4440"></div><span class="cmp-a-long">Year 1</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4FC3F7"></div><span class="cmp-b-long">Year 2</span></div>
       </div>
     </div>
     <div class="chart-box">
@@ -410,8 +426,8 @@ footer{border-top:1px solid var(--border);padding:16px 32px;display:flex;justify
       <div class="chart-subtitle">Monthly guest counts</div>
       <div class="chart-container" style="height:180px"><canvas id="guestsBarChart"></canvas></div>
       <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#4A4440"></div>Year 1</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#4CAF50"></div>Year 2</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4A4440"></div><span class="cmp-a-long">Year 1</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4CAF50"></div><span class="cmp-b-long">Year 2</span></div>
       </div>
     </div>
   </div>
@@ -432,7 +448,7 @@ footer{border-top:1px solid var(--border);padding:16px 32px;display:flex;justify
   <div class="section-label">Monthly Performance Detail</div>
   <div class="chart-box" style="margin-bottom:28px">
     <table class="data-table">
-      <thead><tr><th>Month</th><th class="num">Y1 Net Sales</th><th class="num">Y2 Net Sales</th><th class="num">Change $</th><th class="num">Change %</th><th style="width:180px">Trend</th></tr></thead>
+      <thead><tr><th>Month</th><th class="num"><span class="cmp-a">Y1</span> Net Sales</th><th class="num"><span class="cmp-b">Y2</span> Net Sales</th><th class="num">Change $</th><th class="num">Change %</th><th style="width:180px">Trend</th></tr></thead>
       <tbody id="monthlyTableBody"></tbody>
     </table>
   </div>
@@ -886,6 +902,9 @@ const FILES = {
   check_discounts:  'Check%20Discounts.csv',
   dining_options:   'Dining%20options%20summary.csv',
   menu_items:       'Menu%20Item%20by%20Sales%20Category.csv',
+  y1_tips: 'Y1/Tip%20summary.csv', y1_voids: 'Y1/Void%20summary.csv', y1_net: 'Y1/Net%20sales%20summary.csv',
+  y2_tips: 'Y2/Tip%20summary.csv', y2_voids: 'Y2/Void%20summary.csv', y2_net: 'Y2/Net%20sales%20summary.csv',
+  y3_tips: 'Y3/Tip%20summary.csv', y3_voids: 'Y3/Void%20summary.csv', y3_net: 'Y3/Net%20sales%20summary.csv',
   // pricing fetched separately — data embedded below
 };
 
@@ -995,6 +1014,8 @@ function buildDashboard(D) {
   const y1 = sbd.filter(r => r.date < y1cut);
   const y2 = sbd.filter(r => r.date >= y1cut && r.date < y2cut);
   const y3 = sbd.filter(r => r.date >= y2cut);
+  CMP.years = {Y1:y1, Y2:y2, Y3:y3};
+  CMP.maxDate = sbd[sbd.length-1]?.date;
 
   const sum = arr => arr.reduce((s,v) => s+v, 0);
   const y1s = sum(y1.map(r=>r.sales)), y2s = sum(y2.map(r=>r.sales));
@@ -1030,20 +1051,6 @@ function buildDashboard(D) {
   document.getElementById('yoy-y2-bar').style.width = (y2s/maxY*100).toFixed(1) + '%';
   if(y3s > 0) document.getElementById('yoy-y3-bar').style.width = (y3s/maxY*100).toFixed(1) + '%';
 
-  // Y1→Y2 growth
-  const y1y2growth = y1s > 0 ? ((y2s/y1s)-1)*100 : 0;
-  document.getElementById('yoy-y1y2-growth').textContent = (y1y2growth>0?'+':'') + y1y2growth.toFixed(1) + '%';
-  document.getElementById('yoy-y1y2-sub').textContent = (y2s-y1s>0?'+':'-') + ' $' + Math.abs(y2s-y1s).toLocaleString('en-US',{maximumFractionDigits:0});
-
-  // Y3 pace vs Y2 daily avg
-  const y2daily = y2.length > 0 ? y2s/y2.length : 0;
-  const y3daily = y3.length > 0 ? y3s/y3.length : 0;
-  const pacePct = y2daily > 0 ? ((y3daily/y2daily)-1)*100 : 0;
-  const paceEl = document.getElementById('yoy-growth');
-  paceEl.textContent = y3.length > 0 ? (pacePct>0?'+':'') + pacePct.toFixed(1) + '%' : '—';
-  paceEl.style.color = pacePct >= 0 ? 'var(--green)' : 'var(--red)';
-  document.getElementById('yoy-growth-sub').textContent = y3.length > 0 ? '$' + Math.round(y3daily).toLocaleString() + '/day vs $' + Math.round(y2daily).toLocaleString() + ' Y2 avg' : 'Not enough data';
-
   // Totals
   document.getElementById('yoy-total').textContent = '$' + totalSales.toLocaleString('en-US',{maximumFractionDigits:0});
   document.getElementById('yoy-total-sub').textContent = (y1o+y2o+y3o).toLocaleString() + ' orders all time';
@@ -1053,10 +1060,7 @@ function buildDashboard(D) {
   document.getElementById('yoy-orders-sub').textContent = 'lifetime orders';
   document.getElementById('rev-total').textContent = '$' + totalSales.toLocaleString('en-US',{maximumFractionDigits:0});
 
-  // ── KPI Cards ───────────────────────────────
-  const y1AvgOrder = y1s/y1o, y2AvgOrder = y2s/y2o;
-  const y1AvgGuest = y1s/y1g, y2AvgGuest = y2s/y2g;
-  const y1Daily = y1s/y1.length, y2Daily = y2s/y2.length;
+  // ── KPI Cards (first three follow the year picker) ──
   const tipRow = D.tip_summary?.[0];
   const totalTips = parseFloat(tipRow?.['Total tips']) || 703155;
   const voidRow = D.void_summary?.[0];
@@ -1067,102 +1071,65 @@ function buildDashboard(D) {
   const discounts = parseFloat(netRow?.['Sales discounts']) ? Math.abs(parseFloat(netRow?.['Sales discounts'])) : 0;
   const discPct = grossSales ? (discounts/grossSales*100) : 0;
 
-  const kpis = [
-    {label:'Avg Order Value', val:'$'+y2AvgOrder.toFixed(2), badge:'up', badgeTxt:'▲ '+Math.abs(((y2AvgOrder/y1AvgOrder)-1)*100).toFixed(1)+'%', prev:'vs $'+y1AvgOrder.toFixed(2)+' Y1', cls:'green'},
-    {label:'Avg Per Guest', val:'$'+y2AvgGuest.toFixed(2), badge:'up', badgeTxt:'▲ '+Math.abs(((y2AvgGuest/y1AvgGuest)-1)*100).toFixed(1)+'%', prev:'vs $'+y1AvgGuest.toFixed(2)+' Y1', cls:'green'},
-    {label:'Avg Daily Sales', val:'$'+Math.round(y2Daily).toLocaleString(), badge:'up', badgeTxt:'▲ '+Math.abs(((y2Daily/y1Daily)-1)*100).toFixed(1)+'%', prev:'vs $'+Math.round(y1Daily).toLocaleString()+' Y1', cls:''},
-    {label:'Total Tips', val:'$'+Math.round(totalTips).toLocaleString(), badge:'neutral', badgeTxt:'21.6%', prev:'avg tip rate', cls:'blue'},
+  ['Y1','Y2','Y3'].forEach(id => {
+    const k = id.toLowerCase();
+    const tip = D[k+'_tips']?.[0], vd = D[k+'_voids']?.[0], nt = D[k+'_net']?.[0];
+    if(!tip && !vd && !nt) return;
+    CMP.summary[id] = {
+      tips: parseFloat(tip?.['Total tips']) || 0,
+      voids: parseFloat(vd?.['Void amount']) || 0,
+      gross: parseFloat(nt?.['Gross sales']) || 0,
+      discounts: Math.abs(parseFloat(nt?.['Sales discounts']) || 0),
+      net: parseFloat(nt?.['Net sales']) || 0,
+    };
+  });
+  CMP.staticKpis = [
+    {label:'Total Tips', val:'$'+Math.round(totalTips).toLocaleString(), badge:'neutral', badgeTxt:(totalSales?totalTips/totalSales*100:0).toFixed(1)+'%', prev:'avg tip rate', cls:'blue'},
     {label:'Discounts Given', val:'$'+Math.round(discounts).toLocaleString(), badge:'neutral', badgeTxt:discPct.toFixed(1)+'%', prev:'of gross sales', cls:'amber'},
     {label:'Void Amount', val:'$'+Math.round(voidAmt).toLocaleString(), badge:'neutral', badgeTxt:voidPct.toFixed(1)+'%', prev:'of gross sales', cls:''},
   ];
-  document.getElementById('kpi-grid').innerHTML = kpis.map(k => `
-    <div class="kpi-card ${k.cls}">
-      <div class="kpi-label">${k.label}</div>
-      <div class="kpi-value">${k.val}</div>
-      <div class="kpi-sub"><span class="badge ${k.badge}">${k.badgeTxt}</span><span class="kpi-prev">${k.prev}</span></div>
-    </div>`).join('');
 
-  // ── Monthly data ────────────────────────────
-  const monthOrder = [6,7,8,9,10,11,12,1,2,3,4,5];
-  const monthNames = ['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'];
-
-  function getMonthly(rows) {
-    const map = {};
-    rows.forEach(r => {
-      const m = r.date.getMonth()+1;
-      if (!map[m]) map[m] = {sales:0,orders:0,guests:0};
-      map[m].sales += r.sales; map[m].orders += r.orders; map[m].guests += r.guests;
-    });
-    return map;
-  }
-  const m1 = getMonthly(y1), m2 = getMonthly(y2);
-  const y1Sales = monthOrder.map(m => m1[m]?.sales||0);
-  const y2Sales = monthOrder.map(m => m2[m]?.sales||0);
-  const y1Orders = monthOrder.map(m => m1[m]?.orders||0);
-  const y2Orders = monthOrder.map(m => m2[m]?.orders||0);
-  const y1Guests = monthOrder.map(m => m1[m]?.guests||0);
-  const y2Guests = monthOrder.map(m => m2[m]?.guests||0);
-
-  // ── Monthly bar chart ───────────────────────
-  new Chart(document.getElementById('monthlyBarChart'), {
+  // ── Comparison charts (filled by renderCompare) ──
+  const monthNames = CMP_MONTH_NAMES;
+  CMP.charts.monthly = new Chart(document.getElementById('monthlyBarChart'), {
     type:'bar',
     data:{ labels:monthNames, datasets:[
-      {label:'Year 1', data:y1Sales, backgroundColor:y1C, borderRadius:2, barPercentage:0.85, categoryPercentage:0.7},
-      {label:'Year 2', data:y2Sales, backgroundColor:y2C, borderRadius:2, barPercentage:0.85, categoryPercentage:0.7},
+      {label:'Year 1', data:[], backgroundColor:y1C, borderRadius:2, barPercentage:0.85, categoryPercentage:0.7},
+      {label:'Year 2', data:[], backgroundColor:y2C, borderRadius:2, barPercentage:0.85, categoryPercentage:0.7},
     ]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: $${c.raw.toLocaleString('en-US',{maximumFractionDigits:0})}`}}},scales:{x:{grid:{display:false}},y:{grid:{color:'#222'},ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k'}}}}
   });
 
-  // ── Orders bar ──────────────────────────────
-  new Chart(document.getElementById('ordersBarChart'), {
+  CMP.charts.orders = new Chart(document.getElementById('ordersBarChart'), {
     type:'bar',
     data:{labels:monthNames,datasets:[
-      {label:'Y1',data:y1Orders,backgroundColor:'rgba(74,68,64,0.9)',borderRadius:2,barPercentage:0.85,categoryPercentage:0.7},
-      {label:'Y2',data:y2Orders,backgroundColor:'rgba(79,195,247,0.8)',borderRadius:2,barPercentage:0.85,categoryPercentage:0.7},
+      {label:'Y1',data:[],backgroundColor:'rgba(74,68,64,0.9)',borderRadius:2,barPercentage:0.85,categoryPercentage:0.7},
+      {label:'Y2',data:[],backgroundColor:'rgba(79,195,247,0.8)',borderRadius:2,barPercentage:0.85,categoryPercentage:0.7},
     ]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw.toLocaleString()}`}}},scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{grid:{color:'#222'},ticks:{font:{size:9}}}}}
   });
 
-  // ── Guests bar ──────────────────────────────
-  new Chart(document.getElementById('guestsBarChart'), {
+  CMP.charts.guests = new Chart(document.getElementById('guestsBarChart'), {
     type:'bar',
     data:{labels:monthNames,datasets:[
-      {label:'Y1',data:y1Guests,backgroundColor:'rgba(74,68,64,0.9)',borderRadius:2,barPercentage:0.85,categoryPercentage:0.7},
-      {label:'Y2',data:y2Guests,backgroundColor:'rgba(76,175,80,0.8)',borderRadius:2,barPercentage:0.85,categoryPercentage:0.7},
+      {label:'Y1',data:[],backgroundColor:'rgba(74,68,64,0.9)',borderRadius:2,barPercentage:0.85,categoryPercentage:0.7},
+      {label:'Y2',data:[],backgroundColor:'rgba(76,175,80,0.8)',borderRadius:2,barPercentage:0.85,categoryPercentage:0.7},
     ]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw.toLocaleString()}`}}},scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{grid:{color:'#222'},ticks:{font:{size:9}}}}}
   });
 
-  // ── Guest YOY ───────────────────────────────
-  new Chart(document.getElementById('guestYOYChart'), {
+  CMP.charts.guestYOY = new Chart(document.getElementById('guestYOYChart'), {
     type:'bar',
     data:{labels:monthNames,datasets:[
-      {label:'Y1 Guests',data:y1Guests,backgroundColor:'rgba(74,68,64,0.9)',borderRadius:2,barPercentage:0.85,categoryPercentage:0.7},
-      {label:'Y2 Guests',data:y2Guests,backgroundColor:'rgba(76,175,80,0.8)',borderRadius:2,barPercentage:0.85,categoryPercentage:0.7},
+      {label:'Y1 Guests',data:[],backgroundColor:'rgba(74,68,64,0.9)',borderRadius:2,barPercentage:0.85,categoryPercentage:0.7},
+      {label:'Y2 Guests',data:[],backgroundColor:'rgba(76,175,80,0.8)',borderRadius:2,barPercentage:0.85,categoryPercentage:0.7},
     ]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:8,padding:10}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw.toLocaleString()}`}}},scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{grid:{color:'#222'},ticks:{font:{size:9}}}}}
   });
 
-  // ── Monthly table ───────────────────────────
-  const maxVal = Math.max(...y1Sales,...y2Sales);
-  document.getElementById('monthlyTableBody').innerHTML = monthNames.map((m,i) => {
-    const s1=y1Sales[i], s2=y2Sales[i];
-    if(!s1 && !s2) return '';
-    const diff=s2-s1, pct=s1?((s2/s1)-1)*100:0;
-    const col=diff>0?'var(--green)':'var(--red)', arr=diff>0?'▲':'▼';
-    const b1=(s1/maxVal*100).toFixed(1), b2=(s2/maxVal*100).toFixed(1);
-    return `<tr>
-      <td><strong>${m}</strong></td>
-      <td class="num" style="color:var(--text-muted)">${s1?'$'+s1.toLocaleString('en-US',{maximumFractionDigits:0}):'—'}</td>
-      <td class="num" style="color:var(--brass-light)">${s2?'$'+s2.toLocaleString('en-US',{maximumFractionDigits:0}):'—'}</td>
-      <td class="num" style="color:${col}">${s1&&s2?(diff>0?'+':'')+' $'+Math.abs(diff).toLocaleString('en-US',{maximumFractionDigits:0}):'—'}</td>
-      <td class="num" style="color:${col}">${s1&&s2?arr+' '+Math.abs(pct).toFixed(1)+'%':'—'}</td>
-      <td><div style="display:flex;flex-direction:column;gap:3px">
-        <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--text-dim);width:18px">Y1</span><div style="flex:1;height:4px;background:var(--dark-4)"><div style="width:${b1}%;height:100%;background:#5A5048"></div></div></div>
-        <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--text-dim);width:18px">Y2</span><div style="flex:1;height:4px;background:var(--dark-4)"><div style="width:${b2}%;height:100%;background:var(--brass)"></div></div></div>
-      </div></td>
-    </tr>`;
-  }).join('');
+  // Full history uses the old fixed Y1/Y2 monthly series (unchanged)
+  const m1 = CMP.monthly('Y1'), m2 = CMP.monthly('Y2');
+  const y1Sales = m1.sales, y2Sales = m2.sales;
 
   // ── Full history area ────────────────────────
   const allLabels = [...Array(12).keys()].map(i=>monthNames[i]+"'24")
@@ -1373,16 +1340,227 @@ function buildDashboard(D) {
   if(D.menu_items) buildInventoryTab(D.menu_items);
   buildPricingTab(EMBEDDED_PRICING);
 
-  // Guest metrics
+  // Year picker: fills growth card, KPIs, comparison charts, table, guest metrics
+  initCompare();
+}
+
+// ═══════════════════════════════════════════════
+// YEAR PICKER — compare any two fiscal years (Jun 1 – May 31)
+// ═══════════════════════════════════════════════
+const CMP_TABS = ['overview','revenue','guests','monthly'];
+const CMP_MONTH_ORDER = [6,7,8,9,10,11,12,1,2,3,4,5];
+const CMP_MONTH_NAMES = ['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'];
+const CMP_YEARS = [
+  {id:'Y1', name:'Year 1', range:"Jun '24 – May '25", start:Date.UTC(2024,5,1), end:Date.UTC(2025,4,31)},
+  {id:'Y2', name:'Year 2', range:"Jun '25 – May '26", start:Date.UTC(2025,5,1), end:Date.UTC(2026,4,31)},
+  {id:'Y3', name:'Year 3', range:"Jun '26 – May '27", start:Date.UTC(2026,5,1), end:Date.UTC(2027,4,31)},
+];
+const CMP_DEFAULT = {a:'Y1', b:'Y2'};
+const CMP = {years:{}, charts:{}, a:CMP_DEFAULT.a, b:CMP_DEFAULT.b, staticKpis:[], summary:{}, maxDate:null};
+const cmpDef = id => CMP_YEARS.find(y=>y.id===id);
+const cmpDay = (r, id) => Math.round((r.date.getTime() - cmpDef(id).start)/86400000);
+const cmpUSD = v => '$' + Math.round(v).toLocaleString('en-US');
+const cmpFmtUTC = t => new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+
+// Monthly buckets for one year (dates are stored as UTC midnight, so read them in UTC)
+CMP.monthly = function(id, rows) {
+  rows = rows || CMP.years[id] || [];
+  const map = {};
+  rows.forEach(r => {
+    const m = r.date.getUTCMonth()+1;
+    if(!map[m]) map[m] = {sales:0,orders:0,guests:0};
+    map[m].sales += r.sales; map[m].orders += r.orders; map[m].guests += r.guests;
+  });
+  return {
+    sales:  CMP_MONTH_ORDER.map(m=>map[m]?.sales||0),
+    orders: CMP_MONTH_ORDER.map(m=>map[m]?.orders||0),
+    guests: CMP_MONTH_ORDER.map(m=>map[m]?.guests||0),
+  };
+};
+
+function cmpTotals(rows) {
+  const t = {sales:0, orders:0, guests:0, days:rows.length};
+  rows.forEach(r => { t.sales += r.sales; t.orders += r.orders; t.guests += r.guests; });
+  return t;
+}
+
+function cmpIsPartial(id) {
+  return !CMP.maxDate || CMP.maxDate.getTime() < cmpDef(id).end;
+}
+
+// Month card pills: a picked year compares with the other picked year,
+// any other year compares with the year before it.
+function cmpPartnerFor(year) {
+  if(year === CMP.a) return CMP.b;
+  if(year === CMP.b) return CMP.a;
+  const i = CMP_YEARS.findIndex(y=>y.id===year);
+  return i > 0 ? CMP_YEARS[i-1].id : (CMP_YEARS[1] ? CMP_YEARS[1].id : null);
+}
+
+function initCompare() {
+  const opts = CMP_YEARS.filter(y => (CMP.years[y.id]||[]).length > 0)
+    .map(y => `<option value="${y.id}">${y.name} · ${y.range}</option>`).join('');
+  document.getElementById('cmpA').innerHTML = opts;
+  document.getElementById('cmpB').innerHTML = opts;
+  document.getElementById('cmpA').value = CMP.a;
+  document.getElementById('cmpB').value = CMP.b;
+  renderCompare();
+}
+
+function onCompareChange(which) {
+  const selA = document.getElementById('cmpA'), selB = document.getElementById('cmpB');
+  const newA = selA.value, newB = selB.value;
+  // Same year picked twice: swap the other selector to the year just replaced
+  if(newA === newB) {
+    if(which === 'A') selB.value = CMP.a; else selA.value = CMP.b;
+  }
+  CMP.a = selA.value; CMP.b = selB.value;
+  renderCompare();
+}
+
+function resetCompare() {
+  CMP.a = CMP_DEFAULT.a; CMP.b = CMP_DEFAULT.b;
+  document.getElementById('cmpA').value = CMP.a;
+  document.getElementById('cmpB').value = CMP.b;
+  renderCompare();
+}
+
+function renderCompare() {
+  const A = CMP.a, B = CMP.b;
+  const dA = cmpDef(A), dB = cmpDef(B);
+  const rowsA = CMP.years[A] || [], rowsB = CMP.years[B] || [];
+  const tA = cmpTotals(rowsA), tB = cmpTotals(rowsB);
+  const sign = v => v > 0 ? '+' : v < 0 ? '-' : '';
+  const pctOf = (b, a) => a ? ((b/a)-1)*100 : 0;
+
+  // Like-for-like window when either year is still in progress
+  const partial = cmpIsPartial(A) || cmpIsPartial(B);
+  let wA = tA, wB = tB, windowNote = '';
+  if(partial) {
+    const lastDay = (rows, id) => rows.length ? Math.max(...rows.map(r=>cmpDay(r,id))) : -1;
+    const cut = Math.min(lastDay(rowsA, A), lastDay(rowsB, B));
+    wA = cmpTotals(rowsA.filter(r => cmpDay(r,A) <= cut));
+    wB = cmpTotals(rowsB.filter(r => cmpDay(r,B) <= cut));
+    if(cut >= 0) windowNote = 'Jun 1 – ' + cmpFmtUTC(dB.start + cut*86400000);
+  }
+
+  // Labels
+  document.querySelectorAll('.cmp-a').forEach(e=>e.textContent=A);
+  document.querySelectorAll('.cmp-b').forEach(e=>e.textContent=B);
+  document.querySelectorAll('.cmp-a-long').forEach(e=>e.textContent=dA.name);
+  document.querySelectorAll('.cmp-b-long').forEach(e=>e.textContent=dB.name);
+  document.getElementById('cmpReset').style.display = (A===CMP_DEFAULT.a && B===CMP_DEFAULT.b) ? 'none' : '';
+  document.getElementById('cmpNote').textContent = partial && windowNote
+    ? 'Growth, averages and guest counts use the same dates in both years (' + windowNote + '). Tips, discounts and voids compare as a share of sales.'
+    : '';
+
+  // Growth card
+  const g = pctOf(wB.sales, wA.sales);
+  document.getElementById('yoy-cmp-label').textContent = A + ' → ' + B + ' Growth' + (partial && windowNote ? ' (same dates)' : '');
+  const gEl = document.getElementById('yoy-y1y2-growth');
+  gEl.textContent = (g>0?'+':'') + g.toFixed(1) + '%';
+  gEl.classList.toggle('green', g >= 0);
+  gEl.style.color = g >= 0 ? '' : 'var(--red)';
+  document.getElementById('yoy-y1y2-sub').textContent = (wB.sales-wA.sales>0?'+':'-') + ' $' + Math.abs(wB.sales-wA.sales).toLocaleString('en-US',{maximumFractionDigits:0})
+    + (partial && windowNote ? ' · ' + windowNote : '');
+
+  // KPI cards (B against A, averages over each year's days)
+  const avgO = t => t.orders ? t.sales/t.orders : 0, avgG = t => t.guests ? t.sales/t.guests : 0, avgD = t => t.days ? t.sales/t.days : 0;
+  const kpiFor = (label, vb, va, money2, cls) => {
+    const p = pctOf(vb, va);
+    const f = v => money2 ? '$'+v.toFixed(2) : '$'+Math.round(v).toLocaleString();
+    return {label, val:f(vb), badge:p>=0?'up':'down', badgeTxt:(p>=0?'▲ ':'▼ ')+Math.abs(p).toFixed(1)+'%', prev:'vs '+f(va)+' '+A, cls};
+  };
+  const sameNote = partial && windowNote ? ' · same dates' : '';
+  const kpis = [
+    kpiFor('Avg Order Value', avgO(wB), avgO(wA), true, 'green'),
+    kpiFor('Avg Per Guest', avgG(wB), avgG(wA), true, 'green'),
+    kpiFor('Avg Daily Sales', avgD(wB), avgD(wA), false, ''),
+  ];
+  kpis.forEach(k => k.prev += sameNote);
+  const sA = CMP.summary[A], sB = CMP.summary[B];
+  if(sA && sB) {
+    const rate = (v, s) => s.net ? v/s.net*100 : 0, rateG = (v, s) => s.gross ? v/s.gross*100 : 0;
+    const ratePrev = (r, v) => 'vs ' + r.toFixed(1) + '% in ' + A + ' ($' + Math.round(v).toLocaleString() + ')';
+    // Lower is better for discounts and voids
+    const rateBadge = (rb, ra, higherIsGood) => (rb === ra ? 'neutral' : ((rb > ra) === higherIsGood ? 'up' : 'down'));
+    const tipB = rate(sB.tips, sB), tipA = rate(sA.tips, sA);
+    const dB = rateG(sB.discounts, sB), dA_ = rateG(sA.discounts, sA);
+    const vB = rateG(sB.voids, sB), vA_ = rateG(sA.voids, sA);
+    kpis.push(
+      {label:'Total Tips · '+B, val:'$'+Math.round(sB.tips).toLocaleString(), badge:rateBadge(tipB,tipA,true), badgeTxt:tipB.toFixed(1)+'% of sales', prev:ratePrev(tipA, sA.tips), cls:'blue'},
+      {label:'Discounts · '+B, val:'$'+Math.round(sB.discounts).toLocaleString(), badge:rateBadge(dB,dA_,false), badgeTxt:dB.toFixed(1)+'% of gross', prev:ratePrev(dA_, sA.discounts), cls:'amber'},
+      {label:'Voids · '+B, val:'$'+Math.round(sB.voids).toLocaleString(), badge:rateBadge(vB,vA_,false), badgeTxt:vB.toFixed(1)+'% of gross', prev:ratePrev(vA_, sA.voids), cls:''},
+    );
+  } else {
+    kpis.push(...CMP.staticKpis);
+  }
+  document.getElementById('kpi-grid').innerHTML = kpis.map(k => `
+    <div class="kpi-card ${k.cls}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.val}</div>
+      <div class="kpi-sub"><span class="badge ${k.badge}">${k.badgeTxt}</span><span class="kpi-prev">${k.prev}</span></div>
+    </div>`).join('');
+
+  // Daily pace card
+  const pdA = avgD(wA), pdB = avgD(wB), pace = pctOf(pdB, pdA);
+  document.getElementById('yoy-pace-label').textContent = B + ' Daily Pace vs ' + A + (partial && windowNote ? ' (same dates)' : '');
+  const paceEl = document.getElementById('yoy-growth');
+  paceEl.textContent = (wB.days && wA.days) ? (pace>0?'+':'') + pace.toFixed(1) + '%' : '—';
+  paceEl.style.color = pace >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('yoy-growth-sub').textContent = (wB.days && wA.days)
+    ? '$' + Math.round(pdB).toLocaleString() + '/day vs $' + Math.round(pdA).toLocaleString() + ' ' + A + ' avg'
+    : 'Not enough data';
+
+  // Monthly charts
+  const mA = CMP.monthly(A), mB = CMP.monthly(B);
+  const setChart = (ch, a, b, la, lb) => {
+    if(!ch) return;
+    ch.data.datasets[0].data = a; ch.data.datasets[0].label = la;
+    ch.data.datasets[1].data = b; ch.data.datasets[1].label = lb;
+    ch.update();
+  };
+  setChart(CMP.charts.monthly, mA.sales, mB.sales, dA.name, dB.name);
+  setChart(CMP.charts.orders, mA.orders, mB.orders, A, B);
+  setChart(CMP.charts.guests, mA.guests, mB.guests, A, B);
+  setChart(CMP.charts.guestYOY, mA.guests, mB.guests, A+' Guests', B+' Guests');
+
+  // Monthly table
+  const maxVal = Math.max(...mA.sales, ...mB.sales, 1);
+  document.getElementById('monthlyTableBody').innerHTML = CMP_MONTH_NAMES.map((m,i) => {
+    const s1=mA.sales[i], s2=mB.sales[i];
+    if(!s1 && !s2) return '';
+    const diff=s2-s1, pct=s1?((s2/s1)-1)*100:0;
+    const col=diff>0?'var(--green)':'var(--red)', arr=diff>0?'▲':'▼';
+    const b1=(s1/maxVal*100).toFixed(1), b2=(s2/maxVal*100).toFixed(1);
+    return `<tr>
+      <td><strong>${m}</strong></td>
+      <td class="num" style="color:var(--text-muted)">${s1?'$'+s1.toLocaleString('en-US',{maximumFractionDigits:0}):'—'}</td>
+      <td class="num" style="color:var(--brass-light)">${s2?'$'+s2.toLocaleString('en-US',{maximumFractionDigits:0}):'—'}</td>
+      <td class="num" style="color:${col}">${s1&&s2?(diff>0?'+':'')+' $'+Math.abs(diff).toLocaleString('en-US',{maximumFractionDigits:0}):'—'}</td>
+      <td class="num" style="color:${col}">${s1&&s2?arr+' '+Math.abs(pct).toFixed(1)+'%':'—'}</td>
+      <td><div style="display:flex;flex-direction:column;gap:3px">
+        <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--text-dim);width:18px">${A}</span><div style="flex:1;height:4px;background:var(--dark-4)"><div style="width:${b1}%;height:100%;background:#5A5048"></div></div></div>
+        <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--text-dim);width:18px">${B}</span><div style="flex:1;height:4px;background:var(--dark-4)"><div style="width:${b2}%;height:100%;background:var(--brass)"></div></div></div>
+      </div></td>
+    </tr>`;
+  }).join('');
+
+  // Guest metrics (Guests & Traffic tab)
+  const gaA = avgG(wA), gaB = avgG(wB), gGrow = wB.guests - wA.guests;
+  const allGuests = Object.values(CMP.years).reduce((s,rows)=>s+cmpTotals(rows).guests, 0);
   document.getElementById('guestMetrics').innerHTML = [
-    {label:'Year 1 Avg/Guest',val:'$'+y1AvgGuest.toFixed(2),color:'var(--text-muted)'},
-    {label:'Year 2 Avg/Guest',val:'$'+y2AvgGuest.toFixed(2),color:'var(--brass-light)'},
-    {label:'Improvement',val:'+'+(y2AvgGuest-y1AvgGuest).toFixed(2)+' (+'+(((y2AvgGuest/y1AvgGuest)-1)*100).toFixed(1)+'%)',color:'var(--green)'},
-    {label:'Year 1 Guests',val:y1g.toLocaleString(),color:'var(--text)'},
-    {label:'Year 2 Guests',val:y2g.toLocaleString(),color:'var(--text)'},
-    {label:'Guest Growth',val:'+'+(y2g-y1g).toLocaleString()+' (+'+(((y2g/y1g)-1)*100).toFixed(1)+'%)',color:'var(--green)'},
-    {label:'All-Time Guests',val:(y1g+y2g).toLocaleString(),color:'var(--text)'},
+    {label:dA.name+' Avg/Guest'+(partial&&windowNote?' (same dates)':''),val:'$'+gaA.toFixed(2),color:'var(--text-muted)'},
+    {label:dB.name+' Avg/Guest'+(partial&&windowNote?' (same dates)':''),val:'$'+gaB.toFixed(2),color:'var(--brass-light)'},
+    {label:gaB>=gaA?'Improvement':'Decline',val:sign(gaB-gaA)+Math.abs(gaB-gaA).toFixed(2)+' ('+sign(gaB-gaA)+Math.abs(pctOf(gaB,gaA)).toFixed(1)+'%)',color:gaB>=gaA?'var(--green)':'var(--red)'},
+    {label:dA.name+' Guests'+(partial&&windowNote?' (same dates)':''),val:wA.guests.toLocaleString(),color:'var(--text)'},
+    {label:dB.name+' Guests'+(partial&&windowNote?' (same dates)':''),val:wB.guests.toLocaleString(),color:'var(--text)'},
+    {label:gGrow>=0?'Guest Growth':'Guest Decline',val:sign(gGrow)+Math.abs(gGrow).toLocaleString()+' ('+sign(gGrow)+Math.abs(pctOf(wB.guests,wA.guests)).toFixed(1)+'%)',color:gGrow>=0?'var(--green)':'var(--red)'},
+    {label:'All-Time Guests',val:allGuests.toLocaleString(),color:'var(--text)'},
   ].map(r=>`<div class="stat-pair"><span class="stat-pair-label">${r.label}</span><span class="stat-pair-val" style="color:${r.color}">${r.val}</span></div>`).join('');
+
+  // Monthly Detail pills
+  if(typeof allMonthData !== 'undefined' && allMonthData.length) renderMonthCards();
 }
 
 // ═══════════════════════════════════════════════
@@ -1393,6 +1571,8 @@ function showTab(id, el) {
   document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
   el.classList.add('active');
   document.getElementById('tab-'+id).classList.add('active');
+  const bar = document.getElementById('compare-bar');
+  if(bar) bar.classList.toggle('hidden', !CMP_TABS.includes(id));
 }
 
 
@@ -1461,25 +1641,22 @@ function filterMonths(filter, el) {
 
 function renderMonthCards() {
   const filtered = monthFilter === 'all' ? allMonthData : allMonthData.filter(m=>m.year===monthFilter);
-  const y1map = {}, y2map = {};
-  allMonthData.forEach(m => {
-    const mo = m.key.split('-')[1];
-    if(m.year==='Y1') y1map[mo] = m;
-    else y2map[mo] = m;
-  });
+  const ymap = {Y1:{}, Y2:{}, Y3:{}};
+  allMonthData.forEach(m => { ymap[m.year][m.key.split('-')[1]] = m; });
   const totalFiltered = filtered.reduce((s,m)=>s+m.net_sales,0);
   document.getElementById('monthly-totals').innerHTML =
     'Showing ' + filtered.length + ' months &nbsp;·&nbsp; Total: <strong style="color:var(--brass-light)">$' + totalFiltered.toLocaleString('en-US',{maximumFractionDigits:0}) + '</strong>';
 
   document.getElementById('monthCards').innerHTML = filtered.map(m => {
     const mo = m.key.split('-')[1];
-    const comp = m.year==='Y1' ? y2map[mo] : y1map[mo];
+    const compYear = cmpPartnerFor(m.year);
+    const comp = compYear ? ymap[compYear][mo] : null;
     let pill = '';
     if(comp && comp.net_sales > 0) {
       const pct = ((m.net_sales/comp.net_sales)-1)*100;
       const col = pct>0?'var(--green)':'var(--red)';
       const bg = pct>0?'rgba(76,175,80,0.15)':'rgba(229,57,53,0.15)';
-      pill = '<span class="yoy-pill" style="background:'+bg+';color:'+col+'">'+(pct>0?'▲':'▼')+Math.abs(pct).toFixed(1)+'%</span>';
+      pill = '<span class="yoy-pill" title="vs '+comp.label+'" style="background:'+bg+';color:'+col+'">'+(pct>0?'▲':'▼')+Math.abs(pct).toFixed(1)+'%</span>';
     }
     return '<div class="month-card ' + m.year.toLowerCase() + '">' +
       '<div class="mc-label"><span>' + m.label + ' <span style="opacity:0.6">' + m.year + '</span></span>' + pill + '</div>' +
